@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>陈梦 · CHEN MENG</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #F7F6F3;
+      --text: #111111;
+      --muted: #6B6B6B;
+      --accent: #5F6FFF;
+      --accent-soft: rgba(95, 111, 255, 0.12);
+      --border: rgba(17, 17, 17, 0.08);
+      --border-strong: rgba(17, 17, 17, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: "Inter", "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--accent-soft); color: var(--text); }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2.5rem;
+      background: rgba(247, 246, 243, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s var(--ease);
+    }
+
+    .nav.scrolled { border-bottom-color: var(--border); }
+
+    .nav-name {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      transition: color 0.15s var(--ease);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+    }
+
+    .section {
+      padding: 8rem 0;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 3.5rem;
+    }
+
+    /* ── Annotation utilities ── */
+    .anno {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .anno-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(95, 111, 255, 0.3);
+      padding: 0.2rem 0.55rem;
+      border-radius: 2px;
+    }
+
+    .anno-arrow {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* ── HERO: Thinking Board ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6rem 2.5rem 4rem;
+    }
+
+    .thinking-board {
+      position: relative;
+      width: min(900px, 100%);
+      height: min(620px, 80vh);
+    }
+
+    .board-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .board-lines line {
+      stroke: rgba(95, 111, 255, 0.2);
+      stroke-width: 1;
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      transition: stroke-dashoffset 2s var(--ease);
+    }
+
+    .board-lines.drawn line {
+      stroke-dashoffset: 0;
+    }
+
+    .keyword {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: rgba(247, 246, 243, 0.7);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease),
+                  color 0.15s var(--ease), border-color 0.15s var(--ease);
+      cursor: default;
+    }
+
+    .keyword.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .keyword:hover {
+      color: var(--accent);
+      border-color: rgba(95, 111, 255, 0.35);
+    }
+
+    .keyword[data-k="运营"]   { top: 8%;  left: 6%; }
+    .keyword[data-k="流程"]   { top: 18%; right: 8%; }
+    .keyword[data-k="自动化"] { top: 5%;  right: 28%; }
+    .keyword[data-k="AI"]     { top: 32%; left: 4%; }
+    .keyword[data-k="效率"]   { bottom: 28%; left: 10%; }
+    .keyword[data-k="内容"]   { bottom: 18%; right: 6%; }
+    .keyword[data-k="系统"]   { top: 12%; left: 38%; }
+    .keyword[data-k="增长"]   { bottom: 8%; right: 22%; }
+    .keyword[data-k="数据"]   { bottom: 32%; right: 4%; }
+
+    .hero-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+    }
+
+    .hero-name-cn {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .hero-name-en {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+
+    .hero-role {
+      font-size: 0.9375rem;
+      color: var(--text);
+      margin-top: 1.25rem;
+      font-weight: 500;
+    }
+
+    .hero-edu {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .hero-quote {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      margin-top: 2rem;
+      line-height: 1.9;
+      font-style: normal;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-quote::before {
+      content: "—";
+      display: block;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    /* ── SECTION 02: Framework ── */
+    .framework {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .framework-step {
+      width: 100%;
+      max-width: 480px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+    }
+
+    .framework-step.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+      cursor: default;
+    }
+
+    .step-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 12px rgba(17, 17, 17, 0.04);
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      width: 1.5rem;
+    }
+
+    .step-text {
+      font-size: 1.0625rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .step-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: auto;
+      font-family: var(--mono);
+      opacity: 0;
+      transition: opacity 0.15s var(--ease);
+    }
+
+    .step-card:hover .step-note { opacity: 1; }
+
+    .framework-connector {
+      width: 1px;
+      height: 32px;
+      background: var(--border-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .framework-connector::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 0%;
+      background: var(--accent);
+      transition: height 0.5s var(--ease);
+    }
+
+    .framework-connector.drawn::after { height: 100%; }
+
+    .framework-connector svg {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+    }
+
+    /* ── CASE STUDY shared ── */
+    .case-intro {
+      margin-bottom: 4rem;
+    }
+
+    .case-question {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      max-width: 800px;
+    }
+
+    .case-meta {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ── RideFlow stages ── */
+    .stages {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-bottom: 4rem;
+    }
+
+    .stage {
+      border-left: 2px solid var(--border);
+      padding: 0 0 0 1.75rem;
+      margin-left: 0.5rem;
+      overflow: hidden;
+      transition: border-color 0.3s var(--ease);
+    }
+
+    .stage.active { border-left-color: var(--accent); }
+
+    .stage-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 1.25rem 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stage-name {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      flex-shrink: 0;
+      width: 3rem;
+    }
+
+    .stage-title {
+      font-size: 1.125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .stage-toggle {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .stage.active .stage-toggle { transform: rotate(45deg); }
+
+    .stage-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease), opacity 0.3s var(--ease);
+      opacity: 0;
+    }
+
+    .stage.active .stage-body {
+      max-height: 200px;
+      opacity: 1;
+      padding-bottom: 1.5rem;
+    }
+
+    .stage-body p {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 640px;
+    }
+
+    /* ── Video placeholder ── */
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .video-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fafaf8 0%, #f0efec 100%);
+    }
+
+    .video-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .video-anno {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.5rem;
+      border-radius: 2px;
+    }
+
+    .video-anno--tl { top: 1rem; left: 1rem; }
+    .video-anno--br { bottom: 1rem; right: 1rem; }
+
+    .video-caption {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 3rem;
+    }
+
+    .result-block {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: 2.5rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-before {
+      font-size: 1.5rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(107, 107, 107, 0.4);
+    }
+
+    .result-arrow {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 1.25rem;
+    }
+
+    .result-after {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .result-label {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-left: auto;
+      align-self: center;
+    }
+
+    /* ── Yuri case ── */
+    .yuri-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .yuri-shot {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+
+    .yuri-shot-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafaf8;
+    }
+
+    .yuri-shot-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .yuri-anno {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid rgba(95, 111, 255, 0.25);
+      padding: 0.3rem 0.6rem;
+      border-radius: 2px;
+      max-width: 140px;
+      line-height: 1.4;
+    }
+
+    .yuri-anno--1 { top: 12%; right: -8%; }
+    .yuri-anno--2 { bottom: 20%; left: -6%; }
+    .yuri-anno--3 { top: 50%; right: -10%; }
+
+    .yuri-arrow {
+      position: absolute;
+      color: var(--accent);
+      opacity: 0.5;
+      font-size: 1rem;
+    }
+
+    .yuri-reasoning {
+      margin-top: 3rem;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .yuri-reasoning p {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.85;
+      margin-bottom: 1rem;
+    }
+
+    .yuri-reasoning p:last-child { margin-bottom: 0; }
+
+    .yuri-reasoning strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ── Thought cards ── */
+    .thoughts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .thought-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem 1.75rem;
+      position: relative;
+      transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
+      cursor: default;
+    }
+
+    .thought-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .thought-card::before {
+      content: "";
+      position: absolute;
+      top: 1.25rem;
+      left: 1.75rem;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    .thought-num {
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.25rem;
+    }
+
+    .thought-text {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    /* ── Contact ── */
+    .contact {
+      padding: 10rem 0 6rem;
+      text-align: center;
+    }
+
+    .contact-title {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-link {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.15s var(--ease);
+    }
+
+    .contact-link::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width 0.2s var(--ease);
+    }
+
+    .contact-link:hover {
+      color: var(--text);
+    }
+
+    .contact-link:hover::after { width: 100%; }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 2rem 2.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer span {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .nav { padding: 1rem 1.25rem; }
+      .container { padding: 0 1.25rem; }
+      .section { padding: 5rem 0; }
+
+      .keyword { font-size: 0.6875rem; padding: 0.25rem 0.5rem; }
+      .keyword[data-k="系统"] { display: none; }
+      .keyword[data-k="自动化"] { display: none; }
+
+      .thinking-board { height: 520px; }
+
+      .thoughts-grid { grid-template-columns: 1fr; }
+      .yuri-grid { grid-template-columns: 1fr; }
+      .yuri-anno { display: none; }
+
+      .result-block { flex-wrap: wrap; }
+      .result-label { margin-left: 0; width: 100%; }
+
+      .nav-links { gap: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <span class="nav-name">陈梦</span>
+    <ul class="nav-links">
+      <li><a href="#framework">方法</a></li>
+      <li><a href="#rideflow">案例</a></li>
+      <li><a href="#thoughts">思考</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO: Thinking Board -->
+  <section class="hero" id="hero">
+    <div class="thinking-board" id="thinkingBoard">
+      <svg class="board-lines" id="boardLines" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
+        <line x1="120" y1="60"  x2="450" y2="280" />
+        <line x1="780" y1="120" x2="450" y2="280" />
+        <line x1="80"  y1="210" x2="450" y2="280" />
+        <line x1="540" y1="80"  x2="450" y2="280" />
+        <line x1="140" y1="420" x2="450" y2="280" />
+        <line x1="820" y1="480" x2="450" y2="280" />
+        <line x1="780" y1="380" x2="450" y2="280" />
+      </svg>
+
+      <span class="keyword" data-k="运营">运营</span>
+      <span class="keyword" data-k="流程">流程</span>
+      <span class="keyword" data-k="自动化">自动化</span>
+      <span class="keyword" data-k="AI">AI</span>
+      <span class="keyword" data-k="效率">效率</span>
+      <span class="keyword" data-k="内容">内容</span>
+      <span class="keyword" data-k="系统">系统</span>
+      <span class="keyword" data-k="增长">增长</span>
+      <span class="keyword" data-k="数据">数据</span>
+
+      <div class="hero-center">
+        <h1 class="hero-name-cn">陈梦</h1>
+        <p class="hero-name-en">CHEN MENG</p>
+        <p class="hero-role">AI 业务运营</p>
+        <p class="hero-edu">西南石油大学 · 数据科学与大数据 · 2027</p>
+        <blockquote class="hero-quote">
+          我对流程的兴趣，<br>远大于对工具的兴趣。
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- SECTION 02: Framework -->
+  <section class="section" id="framework">
+    <div class="container">
+      <p class="section-label">02 — Method</p>
+      <h2 class="section-title">我如何解决问题</h2>
+
+      <div class="framework" id="frameworkFlow">
+        <div class="framework-step" data-step="0">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <span class="step-text">发现问题</span>
+            <span class="step-note">observe</span>
+          </div>
+        </div>
+        <div class="framework-connector" data-conn="0"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 0v8M0 4h8" stroke="currentColor" stroke-width="1" fill="none"/></svg></div>
+        <div class="framework-step" data-step="1">
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <span class="step-text">拆解流程</span>
+            <span class="step-note">decompose</span>
+          </div>
+        </div>
+        <div class="framework-connector" data-conn="1"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 0v8M0 4h8" stroke="currentColor" stroke-width="1" fill="none"/></svg></div>
+        <div class="framework-step" data-step="2">
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <span class="step-text">寻找瓶颈</span>
+            <span class="step-note">bottleneck</span>
+          </div>
+        </div>
+        <div class="framework-connector" data-conn="2"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 0v8M0 4h8" stroke="currentColor" stroke-width="1" fill="none"/></svg></div>
+        <div class="framework-step" data-step="3">
+          <div class="step-card">
+            <span class="step-num">04</span>
+            <span class="step-text">设计系统</span>
+            <span class="step-note">design</span>
+          </div>
+        </div>
+        <div class="framework-connector" data-conn="3"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M4 0v8M0 4h8" stroke="currentColor" stroke-width="1" fill="none"/></svg></div>
+        <div class="framework-step" data-step="4">
+          <div class="step-card">
+            <span class="step-num">05</span>
+            <span class="step-text">持续优化</span>
+            <span class="step-note">iterate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- SECTION 03: RideFlow -->
+  <section class="section" id="rideflow">
+    <div class="container">
+      <p class="section-label">03 — Case Study</p>
+      <div class="case-intro">
+        <span class="anno-tag" style="margin-bottom:1rem;display:inline-block;">RideFlow</span>
+        <h2 class="case-question">为什么制作一条骑行视频需要半天？</h2>
+        <div class="case-meta">
+          <span class="anno">松果出行 · AI Agent 组</span>
+          <span class="anno">2025</span>
+        </div>
+      </div>
+
+      <div class="stages" id="rideflowStages">
+        <div class="stage" data-stage="0">
+          <div class="stage-header">
+            <span class="stage-name">观察</span>
+            <span class="stage-title">记录完整制作流程，逐步计时</span>
+            <span class="stage-toggle">+</span>
+          </div>
+          <div class="stage-body">
+            <p>跟拍运营同学完成一条骑行视频的完整制作。素材筛选占 40%，文案撰写占 30%，剪辑占 20%，其余为反复修改。瓶颈不在剪辑技能，而在前置决策。</p>
+          </div>
+        </div>
+        <div class="stage" data-stage="1">
+          <div class="stage-header">
+            <span class="stage-name">分析</span>
+            <span class="stage-title">定位重复性决策环节</span>
+            <span class="stage-toggle">+</span>
+          </div>
+          <div class="stage-body">
+            <p>将流程拆解为 12 个子步骤，标记出 5 个高度重复、规则明确的环节。这些环节不需要创意判断，只需要结构化输入和模板化输出。</p>
+          </div>
+        </div>
+        <div class="stage" data-stage="2">
+          <div class="stage-header">
+            <span class="stage-name">设计</span>
+            <span class="stage-title">构建自动化工作流</span>
+            <span class="stage-toggle">+</span>
+          </div>
+          <div class="stage-body">
+            <p>用 Prompt 工程 + 自动化脚本串联素材筛选、文案生成、时间轴预排。人工只介入最终审核和微调，系统处理所有可规则化的中间步骤。</p>
+          </div>
+        </div>
+        <div class="stage" data-stage="3">
+          <div class="stage-header">
+            <span class="stage-name">验证</span>
+            <span class="stage-title">对比前后效率与质量</span>
+            <span class="stage-toggle">+</span>
+          </div>
+          <div class="stage-body">
+            <p>同一运营同学用新流程制作 10 条视频。平均耗时从 4 小时降至 8 分钟，封面点击率未下降。流程可复制，不依赖个人经验。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-frame">
+        <div class="video-inner">
+          <span class="video-label">SCREEN RECORDING · RIDEFLOW WORKFLOW</span>
+        </div>
+        <span class="video-anno video-anno--tl">fig.01 — workflow demo</span>
+        <span class="video-anno video-anno--br">16:9 · placeholder</span>
+      </div>
+      <p class="video-caption">
+        <span class="anno-arrow">→</span>
+        自动化流程演示 · 素材输入 → 文案生成 → 时间轴预排 → 输出成片
+      </p>
+
+      <div class="result-block">
+        <span class="result-before">0.5 天</span>
+        <span class="result-arrow">→</span>
+        <span class="result-after">8 分钟</span>
+        <span class="result-label">单条视频制作时间</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- SECTION 04: Yuri -->
+  <section class="section" id="yuri">
+    <div class="container">
+      <p class="section-label">04 — Case Study</p>
+      <div class="case-intro">
+        <span class="anno-tag" style="margin-bottom:1rem;display:inline-block;">Yuri</span>
+        <h2 class="case-question">企业 AI 产品如何建立信任感？</h2>
+        <div class="case-meta">
+          <span class="anno">美团 · SaaS 事业部</span>
+          <span class="anno">2024</span>
+        </div>
+      </div>
+
+      <div class="yuri-grid">
+        <div class="yuri-shot">
+          <div class="yuri-shot-inner">
+            <span class="yuri-shot-label">SCREENSHOT · ONBOARDING</span>
+          </div>
+          <span class="yuri-anno yuri-anno--1">首次进入时的预期管理</span>
+        </div>
+        <div class="yuri-shot">
+          <div class="yuri-shot-inner">
+            <span class="yuri-shot-label">SCREENSHOT · OUTPUT REVIEW</span>
+          </div>
+          <span class="yuri-anno yuri-anno--2">输出结果的透明度设计</span>
+        </div>
+      </div>
+
+      <div class="yuri-grid" style="margin-top:1.5rem;">
+        <div class="yuri-shot" style="grid-column: 1 / -1; aspect-ratio: 21/9;">
+          <div class="yuri-shot-inner">
+            <span class="yuri-shot-label">SCREENSHOT · TRUST SIGNALS</span>
+          </div>
+          <span class="yuri-anno yuri-anno--3">信任信号：来源标注 + 置信度 + 人工复核入口</span>
+        </div>
+      </div>
+
+      <div class="yuri-reasoning">
+        <p><strong>问题不是功能不够，而是用户不知道 AI 在做什么。</strong> 企业客户对 AI 输出的最大顾虑不是准确性，而是不可解释性。</p>
+        <p>设计策略：在每个 AI 输出节点增加「过程可见性」—— 展示数据来源、推理路径、置信区间。让用户从「黑盒使用者」变成「过程监督者」。</p>
+        <p>结果：内测用户 NPS 从 32 提升至 61。关键不是 AI 变聪明了，而是用户变安心了。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- SECTION 05: Thoughts -->
+  <section class="section" id="thoughts">
+    <div class="container">
+      <p class="section-label">05 — Notes</p>
+      <h2 class="section-title">Things I Keep Thinking About</h2>
+
+      <div class="thoughts-grid">
+        <div class="thought-card">
+          <p class="thought-num">NOTE · 01</p>
+          <p class="thought-text">多数问题不是缺工具，而是缺少合理流程。</p>
+        </div>
+        <div class="thought-card">
+          <p class="thought-num">NOTE · 02</p>
+          <p class="thought-text">自动化不是为了省时间，而是为了释放思考时间。</p>
+        </div>
+        <div class="thought-card">
+          <p class="thought-num">NOTE · 03</p>
+          <p class="thought-text">好的系统，应该让结果变得可复制。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <h2 class="contact-title">Let's Talk.</h2>
+      <div class="contact-links">
+        <a href="mailto:chenmeng@example.com" class="contact-link">Email</a>
+        <a href="#" class="contact-link">Resume</a>
+        <a href="https://github.com/" class="contact-link" target="_blank" rel="noopener">Github</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>© 2027 Chen Meng</span>
+    <span>Turning complexity into systems.</span>
+  </footer>
+
+  <script>
+    (function () {
+      const nav = document.getElementById("nav");
+
+      /* Nav scroll border */
+      window.addEventListener("scroll", () => {
+        nav.classList.toggle("scrolled", window.scrollY > 40);
+      }, { passive: true });
+
+      /* Hero: stagger keywords + draw lines */
+      const keywords = document.querySelectorAll(".keyword");
+      const boardLines = document.getElementById("boardLines");
+
+      keywords.forEach((kw, i) => {
+        setTimeout(() => kw.classList.add("visible"), 80 + i * 60);
+      });
+
+      setTimeout(() => boardLines.classList.add("drawn"), 600);
+
+      /* Framework: reveal on scroll */
+      const frameworkSteps = document.querySelectorAll(".framework-step");
+      const frameworkConns = document.querySelectorAll(".framework-connector");
+
+      const frameworkObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          frameworkSteps.forEach((step, i) => {
+            setTimeout(() => step.classList.add("visible"), i * 100);
+          });
+          frameworkConns.forEach((conn, i) => {
+            setTimeout(() => conn.classList.add("drawn"), i * 100 + 80);
+          });
+          frameworkObs.disconnect();
+        });
+      }, { threshold: 0.3 });
+
+      frameworkObs.observe(document.getElementById("frameworkFlow"));
+
+      /* RideFlow stages: expand on scroll */
+      const stages = document.querySelectorAll(".stage");
+      let activeStage = -1;
+
+      const stageObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const idx = parseInt(entry.target.dataset.stage, 10);
+          if (idx <= activeStage) return;
+          activeStage = idx;
+
+          stages.forEach((s, i) => {
+            if (i <= idx) s.classList.add("active");
+          });
+        });
+      }, { threshold: 0.6, rootMargin: "-10% 0px" });
+
+      stages.forEach((stage) => stageObs.observe(stage));
+
+      /* Stage click toggle */
+      stages.forEach((stage) => {
+        stage.querySelector(".stage-header").addEventListener("click", () => {
+          stage.classList.toggle("active");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

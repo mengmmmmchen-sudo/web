@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>陈梦 · CHEN MENG — Problem Map</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #FAF9F7;
+      --text: #1A1A1A;
+      --accent: #C4956A;
+      --muted: #888888;
+      --line: rgba(136, 136, 136, 0.45);
+      --nav-bg: rgba(255, 255, 255, 0.82);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "PingFang SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Navigation ── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 3rem;
+      transform: translateY(-100%);
+      transition: transform 0.5s var(--ease-out), background 0.3s var(--ease-out),
+                  box-shadow 0.3s var(--ease-out);
+    }
+
+    .nav.visible { transform: translateY(0); }
+
+    .nav.scrolled {
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 12px rgba(26, 26, 26, 0.06);
+    }
+
+    .nav-brand {
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-brand span {
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 0.5rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.2s var(--ease-out);
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.25s var(--ease-out);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ── Hero background blobs ── */
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-bg .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+    }
+
+    .hero-bg .blob-1 {
+      width: 480px; height: 480px;
+      top: -5%; right: 8%;
+      background: rgba(196, 149, 106, 0.08);
+      animation: blobDrift1 22s ease-in-out infinite;
+    }
+
+    .hero-bg .blob-2 {
+      width: 380px; height: 380px;
+      bottom: 10%; left: -4%;
+      background: rgba(196, 149, 106, 0.06);
+      animation: blobDrift2 26s ease-in-out infinite;
+    }
+
+    @keyframes blobDrift1 {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(-20px, 18px); }
+    }
+
+    @keyframes blobDrift2 {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(24px, -14px); }
+    }
+
+    /* ── Hero: Problem Map ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 2rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .thinking-board {
+      position: relative;
+      width: min(920px, 100%);
+      height: min(640px, 76vh);
+    }
+
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .line-base {
+      fill: none;
+      stroke: rgba(196, 149, 106, 0.2);
+      stroke-width: 1;
+      stroke-linecap: round;
+      transition: stroke 200ms var(--ease-out), stroke-width 200ms var(--ease-out),
+                  opacity 200ms var(--ease-out);
+    }
+
+    .line-base.is-dimmed {
+      opacity: 0.08;
+    }
+
+    .line-base.is-highlight {
+      stroke: rgba(196, 149, 106, 0.6);
+      stroke-width: 1.5;
+      opacity: 1;
+    }
+
+    .line-active {
+      fill: none;
+      stroke: rgba(196, 149, 106, 0.9);
+      stroke-width: 1;
+      stroke-linecap: round;
+    }
+
+    /* ── Problem blocks ── */
+    .problem-card {
+      position: absolute;
+      max-width: 200px;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      padding: 0;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+      z-index: 3;
+    }
+
+    .problem-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .problem-card.is-selected .card-label {
+      color: var(--accent);
+    }
+
+    .card-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+      transition: color 200ms var(--ease-out);
+    }
+
+    .card-question {
+      display: block;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .card-underline {
+      display: block;
+      height: 1px;
+      background: rgba(196, 149, 106, 0.25);
+      width: 0;
+      margin-top: 0.75rem;
+      transition: width 300ms var(--ease-out);
+    }
+
+    .problem-card:hover .card-underline,
+    .problem-card.is-hovered .card-underline,
+    .problem-card.is-selected .card-underline {
+      width: 100%;
+    }
+
+    .problem-card[data-pos="tl"] { top: 6%;  left: 0; }
+    .problem-card[data-pos="tr"] { top: 6%;  right: 0; text-align: right; }
+    .problem-card[data-pos="bl"] { bottom: 6%; left: 0; }
+    .problem-card[data-pos="br"] { bottom: 6%; right: 0; text-align: right; }
+
+    .problem-card[data-pos="tr"] .card-underline,
+    .problem-card[data-pos="br"] .card-underline {
+      margin-left: auto;
+    }
+
+    /* ── Center ── */
+    .hero-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+      width: max-content;
+      max-width: 88%;
+      opacity: 0;
+      transition: opacity 0.55s var(--ease-out);
+    }
+
+    .hero-center.reveal {
+      opacity: 1;
+    }
+
+    .hero-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 1.5px solid rgba(196, 149, 106, 0.35);
+      display: block;
+      margin: 0 auto 1rem;
+    }
+
+    .hero-name-cn {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      display: inline-block;
+      transition: transform 300ms var(--ease-out);
+    }
+
+    .hero-name-cn.pulse {
+      animation: namePulse 300ms var(--ease-out);
+    }
+
+    @keyframes namePulse {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .hero-name-en {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      margin-top: 0.65rem;
+    }
+
+    .hero-role {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.85rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Scroll spacer ── */
+    .scroll-spacer {
+      height: 50vh;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .nav { padding: 1rem 1.25rem; }
+
+      .thinking-board {
+        height: auto;
+        min-height: 560px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr auto;
+        gap: 1.5rem;
+        padding: 1rem 0;
+      }
+
+      .map-lines { display: none; }
+
+      .problem-card {
+        position: relative;
+        max-width: none;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+      }
+
+      .problem-card[data-pos="tl"] { grid-area: 1 / 1; }
+      .problem-card[data-pos="tr"] { grid-area: 1 / 2; text-align: left; }
+      .problem-card[data-pos="bl"] { grid-area: 3 / 1; }
+      .problem-card[data-pos="br"] { grid-area: 3 / 2; text-align: left; }
+
+      .problem-card[data-pos="tr"] .card-underline,
+      .problem-card[data-pos="br"] .card-underline {
+        margin-left: 0;
+      }
+
+      .hero-center {
+        position: relative;
+        top: auto; left: auto;
+        transform: none;
+        grid-area: 2 / 1 / 2 / 3;
+        padding: 1.5rem 0;
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <a href="#" class="nav-brand">陈梦<span>CHEN MENG</span></a>
+    <ul class="nav-links">
+      <li><a href="#projects">项目</a></li>
+      <li><a href="#about">关于我</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="thinking-board" id="thinkingBoard">
+      <svg class="map-lines" id="mapLines">
+        <g id="baseLines"></g>
+        <g id="activeLines"></g>
+      </svg>
+
+      <button class="problem-card" data-pos="tl" data-id="video" type="button">
+        <span class="card-label">PROBLEM · 01</span>
+        <span class="card-question">为什么制作一条视频<br>需要半天？</span>
+        <span class="card-underline"></span>
+      </button>
+
+      <button class="problem-card" data-pos="tr" data-id="trust" type="button">
+        <span class="card-label">PROBLEM · 02</span>
+        <span class="card-question">企业 AI 产品<br>如何建立信任？</span>
+        <span class="card-underline"></span>
+      </button>
+
+      <button class="problem-card" data-pos="bl" data-id="repeat" type="button">
+        <span class="card-label">PROBLEM · 03</span>
+        <span class="card-question">为什么团队总在<br>重复劳动？</span>
+        <span class="card-underline"></span>
+      </button>
+
+      <button class="problem-card" data-pos="br" data-id="auto" type="button">
+        <span class="card-label">PROBLEM · 04</span>
+        <span class="card-question">哪些流程<br>其实可以自动化？</span>
+        <span class="card-underline"></span>
+      </button>
+
+      <div class="hero-center" id="heroCenter">
+        <img src="photo.jpg" alt="陈梦" class="hero-photo">
+        <h1 class="hero-name-cn" id="heroName">陈梦</h1>
+        <p class="hero-name-en">CHEN MENG</p>
+        <p class="hero-role">数据科学 · 业务运营 · 系统思维</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="scroll-spacer">向下滚动体验导航栏固定效果</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var nav = document.getElementById("nav");
+      var thinkingBoard = document.getElementById("thinkingBoard");
+      var heroCenter = document.getElementById("heroCenter");
+      var heroName = document.getElementById("heroName");
+      var baseLinesGroup = document.getElementById("baseLines");
+      var activeLinesGroup = document.getElementById("activeLines");
+      var cards = Array.prototype.slice.call(
+        document.querySelectorAll(".problem-card")
+      );
+
+      var baseLines = [];
+      var clickOrder = [];
+      var activePaths = [];
+      var hoveredCard = null;
+
+      /* ── Geometry ── */
+      function getAnchor(el) {
+        var board = thinkingBoard.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        return {
+          x: r.left + r.width / 2 - board.left,
+          y: r.top + r.height / 2 - board.top
+        };
+      }
+
+      function makePath(from, to) {
+        var dx = to.x - from.x;
+        var dy = to.y - from.y;
+        var cx = (from.x + to.x) / 2 + dy * 0.1;
+        var cy = (from.y + to.y) / 2 - dx * 0.1;
+        return "M " + from.x + " " + from.y +
+               " Q " + cx + " " + cy + " " + to.x + " " + to.y;
+      }
+
+      function animateDraw(path, duration, delay) {
+        var len = path.getTotalLength();
+        path.style.strokeDasharray = String(len);
+        path.style.strokeDashoffset = String(len);
+        path.style.transition = "none";
+        path.getBoundingClientRect();
+        setTimeout(function () {
+          path.style.transition =
+            "stroke-dashoffset " + duration + "ms cubic-bezier(0.22, 1, 0.36, 1)";
+          path.style.strokeDashoffset = "0";
+        }, delay || 0);
+      }
+
+      function createPath(d, className) {
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", className);
+        return path;
+      }
+
+      /* ── Base lines (card → center) ── */
+      function buildBaseLines() {
+        baseLinesGroup.innerHTML = "";
+        baseLines = [];
+        var center = getAnchor(heroCenter);
+
+        cards.forEach(function (card, i) {
+          var from = getAnchor(card);
+          var path = createPath(makePath(from, center), "line-base");
+          path.dataset.index = String(i);
+          baseLinesGroup.appendChild(path);
+          baseLines.push(path);
+        });
+      }
+
+      function drawBaseLines() {
+        baseLines.forEach(function (path, i) {
+          animateDraw(path, 800, i * 200);
+        });
+      }
+
+      function updateBaseLineGeometry() {
+        var center = getAnchor(heroCenter);
+        cards.forEach(function (card, i) {
+          if (!baseLines[i]) return;
+          var from = getAnchor(card);
+          baseLines[i].setAttribute("d", makePath(from, center));
+          var len = baseLines[i].getTotalLength();
+          baseLines[i].style.strokeDasharray = String(len);
+          baseLines[i].style.strokeDashoffset = "0";
+        });
+      }
+
+      /* ── Hover ── */
+      function setHover(card) {
+        hoveredCard = card;
+        var idx = cards.indexOf(card);
+        baseLines.forEach(function (line, i) {
+          line.classList.remove("is-highlight", "is-dimmed");
+          if (i === idx) {
+            line.classList.add("is-highlight");
+          } else {
+            line.classList.add("is-dimmed");
+          }
+        });
+        cards.forEach(function (c) {
+          c.classList.toggle("is-hovered", c === card);
+        });
+      }
+
+      function clearHover() {
+        hoveredCard = null;
+        baseLines.forEach(function (line) {
+          line.classList.remove("is-highlight", "is-dimmed");
+        });
+        cards.forEach(function (c) {
+          c.classList.remove("is-hovered");
+        });
+      }
+
+      /* ── Click path sequence ── */
+      function getCardById(id) {
+        return cards.find(function (c) { return c.dataset.id === id; });
+      }
+
+      function rebuildActiveLines(animate) {
+        activeLinesGroup.innerHTML = "";
+        activePaths = [];
+
+        if (clickOrder.length === 0) return;
+
+        var segments = [];
+
+        if (clickOrder.length >= 1) {
+          segments.push({
+            from: getCardById(clickOrder[0]),
+            to: heroCenter
+          });
+        }
+        for (var i = 1; i < clickOrder.length; i++) {
+          segments.push({
+            from: getCardById(clickOrder[i - 1]),
+            to: getCardById(clickOrder[i])
+          });
+        }
+
+        segments.forEach(function (seg, i) {
+          if (!seg.from || !seg.to) return;
+          var d = makePath(getAnchor(seg.from), getAnchor(seg.to));
+          var path = createPath(d, "line-active");
+          activeLinesGroup.appendChild(path);
+          activePaths.push(path);
+          if (animate && i === segments.length - 1) {
+            animateDraw(path, 400, 0);
+          } else if (!animate) {
+            var len = path.getTotalLength();
+            path.style.strokeDasharray = String(len);
+            path.style.strokeDashoffset = "0";
+          }
+        });
+      }
+
+      function updateSelectedStates() {
+        cards.forEach(function (card) {
+          card.classList.toggle(
+            "is-selected",
+            clickOrder.indexOf(card.dataset.id) !== -1
+          );
+        });
+      }
+
+      function triggerNamePulse() {
+        heroName.classList.remove("pulse");
+        heroName.getBoundingClientRect();
+        heroName.classList.add("pulse");
+        setTimeout(function () {
+          heroName.classList.remove("pulse");
+        }, 320);
+      }
+
+      function handleCardClick(card) {
+        var id = card.dataset.id;
+        var existingIdx = clickOrder.indexOf(id);
+
+        if (existingIdx !== -1) {
+          clickOrder = clickOrder.slice(0, existingIdx);
+          rebuildActiveLines(false);
+          updateSelectedStates();
+          return;
+        }
+
+        clickOrder.push(id);
+        rebuildActiveLines(true);
+        updateSelectedStates();
+
+        if (clickOrder.length === 4) {
+          triggerNamePulse();
+        }
+      }
+
+      /* ── Load sequence ── */
+      function init() {
+        nav.classList.add("visible");
+
+        cards.forEach(function (card, i) {
+          setTimeout(function () {
+            card.classList.add("visible");
+          }, i * 100);
+        });
+
+        var cardsDone = (cards.length - 1) * 100 + 450;
+
+        setTimeout(function () {
+          heroCenter.classList.add("reveal");
+        }, cardsDone + 300);
+
+        setTimeout(function () {
+          buildBaseLines();
+          drawBaseLines();
+        }, cardsDone + 200);
+      }
+
+      /* ── Events ── */
+      cards.forEach(function (card) {
+        card.addEventListener("mouseenter", function () {
+          setHover(card);
+        });
+        card.addEventListener("mouseleave", function () {
+          clearHover();
+        });
+        card.addEventListener("click", function () {
+          handleCardClick(card);
+        });
+      });
+
+      window.addEventListener("scroll", function () {
+        nav.classList.toggle("scrolled", window.scrollY > 100);
+      }, { passive: true });
+
+      var resizeTimer;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (window.innerWidth <= 768) return;
+          updateBaseLineGeometry();
+          rebuildActiveLines(false);
+        }, 120);
+      });
+
+      init();
+      nav.classList.toggle("scrolled", window.scrollY > 100);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>陈梦 · CHEN MENG</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #FAF9F7;
+      --text: #1A1A1A;
+      --accent: #C4956A;
+      --accent-dark: #A87D55;
+      --muted: #888888;
+      --nav-bg: rgba(255, 255, 255, 0.82);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "PingFang SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Background blobs ── */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-out);
+    }
+
+    .bg-layer.visible {
+      opacity: 1;
+    }
+
+    .blob-wrap {
+      position: absolute;
+      will-change: transform;
+    }
+
+    .blob {
+      border-radius: 50%;
+      filter: blur(80px);
+    }
+
+    .blob-wrap:nth-child(1) { top: -8%; right: 10%; }
+    .blob-wrap:nth-child(2) { bottom: 5%; left: -5%; }
+    .blob-wrap:nth-child(3) { top: 40%; left: 35%; }
+
+    .blob-1 {
+      width: 520px;
+      height: 520px;
+      background: rgba(196, 149, 106, 0.18);
+      animation: drift-1 18s ease-in-out infinite;
+    }
+
+    .blob-2 {
+      width: 420px;
+      height: 420px;
+      background: rgba(196, 149, 106, 0.12);
+      animation: drift-2 22s ease-in-out infinite;
+    }
+
+    .blob-3 {
+      width: 360px;
+      height: 360px;
+      background: rgba(250, 249, 247, 0.6);
+      filter: blur(60px);
+      animation: drift-3 20s ease-in-out infinite;
+    }
+
+    @keyframes drift-1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%      { transform: translate(-30px, 25px) scale(1.04); }
+      66%      { transform: translate(20px, -15px) scale(0.98); }
+    }
+
+    @keyframes drift-2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(35px, -20px) scale(1.03); }
+    }
+
+    @keyframes drift-3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      40%      { transform: translate(-25px, 30px) scale(1.02); }
+      70%      { transform: translate(15px, -10px) scale(0.99); }
+    }
+
+    /* ── Navigation ── */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 3rem;
+      transform: translateY(-100%);
+      transition:
+        transform 0.8s var(--ease-out),
+        background 0.4s var(--ease-out),
+        box-shadow 0.4s var(--ease-out),
+        backdrop-filter 0.4s var(--ease-out);
+    }
+
+    .nav.visible {
+      transform: translateY(0);
+    }
+
+    .nav.scrolled {
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 12px rgba(26, 26, 26, 0.06);
+    }
+
+    .nav-brand {
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-brand span {
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 0.5rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.25s var(--ease-out);
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width 0.3s var(--ease-out);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* ── Hero: Thinking Board ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7rem 2rem 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .thinking-board {
+      position: relative;
+      width: min(960px, 100%);
+      height: min(680px, 78vh);
+    }
+
+    /* 中心光晕 */
+    .board-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 420px;
+      height: 420px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        rgba(196, 149, 106, 0.14) 0%,
+        rgba(196, 149, 106, 0.04) 45%,
+        transparent 70%
+      );
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.2s var(--ease-out);
+    }
+
+    .board-glow.visible {
+      opacity: 1;
+    }
+
+    .word-item.is-story-active {
+      opacity: 1 !important;
+      transform: translate(-50%, -50%) scale(1.06) !important;
+      animation-play-state: paused;
+      z-index: 5;
+      transition: opacity 200ms var(--ease-out), color 200ms var(--ease-out),
+                  transform 200ms var(--ease-out);
+    }
+
+    .word-item.story-accent-A.is-story-active { color: var(--accent) !important; }
+    .word-item.story-accent-B.is-story-active { color: #4A9470 !important; }
+    .word-item.story-accent-C.is-story-active { color: #6B6BAA !important; }
+    .word-item.story-accent-D.is-story-active { color: #A07850 !important; }
+
+    .word-item.is-story-dim {
+      opacity: 0.15 !important;
+      transition: opacity 250ms var(--ease-out);
+    }
+
+    .word-item.is-story-resetting {
+      transition: opacity 400ms var(--ease-out), color 400ms var(--ease-out),
+                  transform 400ms var(--ease-out);
+    }
+
+    .word-wall {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .word-item {
+      position: absolute;
+      font-family: var(--mono);
+      color: var(--text);
+      white-space: nowrap;
+      user-select: none;
+      cursor: default;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 150ms var(--ease-out), color 150ms var(--ease-out),
+                  transform 150ms var(--ease-out);
+      will-change: transform, left, top;
+      z-index: 1;
+    }
+
+    .word-item.visible {
+      opacity: var(--w-opacity);
+    }
+
+    .word-item.floating {
+      animation: wordFloat var(--float-dur, 4s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+
+    @keyframes wordFloat {
+      0%, 100% { transform: translate(-50%, calc(-50% + var(--float-y, 0px))); }
+      50%      { transform: translate(-50%, calc(-50% + var(--float-y, 0px) - var(--float-amp, 4px))); }
+    }
+
+    .word-item.is-hovered {
+      opacity: 1 !important;
+      color: var(--accent) !important;
+      transform: translate(-50%, -50%) scale(1.12) !important;
+      animation-play-state: paused;
+      z-index: 5;
+    }
+
+    .word-item.is-dimmed {
+      opacity: calc(var(--w-opacity) * 0.4) !important;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .word-note {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+      letter-spacing: 0.03em;
+      max-width: 180px;
+      white-space: normal;
+      line-height: 1.5;
+    }
+
+    .word-note.show {
+      opacity: 1;
+    }
+
+    /* ── Story paths ── */
+    .mesh-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    .story-path {
+      fill: none;
+      stroke-width: 0.8px;
+      opacity: 0.15;
+      transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1),
+                  stroke-width 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-path.active,
+    .story-path.is-highlight {
+      opacity: 0.75;
+      stroke-width: 1.5px;
+    }
+
+    .story-path.dimmed,
+    .story-path.is-dim {
+      opacity: 0.03;
+    }
+
+    @keyframes flowDash {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -28; }
+    }
+
+    .story-path.flowing {
+      animation: flowDash var(--flow-dur, 8s) linear infinite;
+      animation-delay: var(--flow-delay, 0s);
+    }
+
+    .story-arrow {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-arrow.visible {
+      opacity: 0.85;
+    }
+
+    .hero-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+      width: max-content;
+      max-width: 90%;
+    }
+
+    .hero-photo-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-photo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1px solid rgba(196, 149, 106, 0.35);
+      animation: ringSpin 8s linear infinite;
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-out);
+    }
+
+    .hero-center.reveal .hero-photo-wrap::before {
+      opacity: 1;
+    }
+
+    @keyframes ringSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .hero-photo {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2.5px solid rgba(196, 149, 106, 0.5);
+      display: block;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+      box-shadow: 0 8px 32px rgba(196, 149, 106, 0.22);
+    }
+
+    .hero-center.reveal .hero-photo {
+      opacity: 1;
+      transform: scale(1);
+      transition-delay: 0s;
+    }
+
+    .hero-name-cn {
+      font-size: clamp(2.75rem, 7vw, 4.25rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+
+    .hero-center.reveal .hero-name-cn {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.12s;
+    }
+
+    .hero-name-en {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      margin-top: 0.65rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+
+    .hero-center.reveal .hero-name-en {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.22s;
+    }
+
+    .hero-center .hero-role {
+      font-size: 0.9375rem;
+      color: var(--accent);
+      margin-top: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+
+    .hero-center.reveal .hero-role {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.32s;
+    }
+
+    .hero-quote {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 1.25rem;
+      line-height: 1.85;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    }
+
+    .hero-center.reveal .hero-quote {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.45s;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hero-scroll-hint.visible {
+      opacity: 0.6;
+    }
+
+    .hero-scroll-hint::after {
+      content: "";
+      width: 1px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollLine 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollLine {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      50%  { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ── Scroll spacer for nav demo ── */
+    .scroll-spacer {
+      height: 60vh;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    .scroll-spacer a {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .scroll-spacer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .nav {
+        padding: 1rem 1.5rem;
+      }
+
+      .hero {
+        padding: 6rem 1.5rem 3rem;
+        gap: 2.5rem;
+      }
+
+      .thinking-board {
+        height: min(560px, 70vh);
+      }
+
+      .hero-photo {
+        width: 96px;
+        height: 96px;
+      }
+
+      .hero-quote {
+        font-size: 0.8125rem;
+      }
+
+      .hero-scroll-hint { display: none; }
+
+      .word-item.tier-xs { display: none; }
+
+      .nav-links {
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-brand span {
+        display: none;
+      }
+
+      .nav-links {
+        gap: 1.2rem;
+      }
+
+      .nav-links a {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="bg-layer" id="bgLayer">
+    <div class="blob-wrap" data-parallax="8"><div class="blob blob-1"></div></div>
+    <div class="blob-wrap" data-parallax="6"><div class="blob blob-2"></div></div>
+    <div class="blob-wrap" data-parallax="5"><div class="blob blob-3"></div></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <a href="#" class="nav-brand">陈梦<span>CHEN MENG</span></a>
+    <ul class="nav-links">
+      <li><a href="#projects">项目</a></li>
+      <li><a href="#about">关于我</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="thinking-board" id="thinkingBoard">
+      <div class="board-glow" id="boardGlow"></div>
+
+      <svg class="mesh-lines" id="meshLines"></svg>
+      <div class="word-wall" id="wordWall"></div>
+
+      <div class="hero-center" id="heroCenter">
+        <div class="hero-photo-wrap">
+          <img src="photo.jpg" alt="陈梦" class="hero-photo">
+        </div>
+        <h1 class="hero-name-cn">陈梦</h1>
+        <p class="hero-name-en">CHEN MENG</p>
+        <p class="hero-role">AI 业务运营 · AI 驱动运营</p>
+        <p class="hero-quote">我对流程的兴趣，远大于对工具的兴趣。</p>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint" id="scrollHint">SCROLL</div>
+  </section>
+
+  <!-- Demo scroll area -->
+  <div class="scroll-spacer">
+    <span>向下滚动体验导航栏固定效果</span>
+    <a href="index-v2.html">查看 v2 问题地图版 →</a>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var TIER = {
+        lg: { size: "1.1rem", opacity: 0.7, parallax: 4 },
+        md: { size: "0.85rem", opacity: 0.45, parallax: 6 },
+        sm: { size: "0.72rem", opacity: 0.28, parallax: 8 },
+        xs: { size: "0.62rem", opacity: 0.18, parallax: 10 }
+      };
+
+      var STORY_LINES = {
+        A: {
+          words: ["松果出行", "竞品研究", "Prompt工程", "自动化", "RideFlow", "30x", "0.5天→8分钟"],
+          color: "rgb(196, 149, 106)",
+          startDelay: 1000
+        },
+        B: {
+          words: ["松果出行", "GTM", "Yuri", "系统化", "可复制", "1.69万"],
+          color: "rgb(120, 160, 140)",
+          startDelay: 1500
+        },
+        C: {
+          words: ["美团SaaS", "用户分层", "SOP建设", "数据驱动", "SQL", "Excel", "23.16%"],
+          color: "rgb(140, 140, 180)",
+          startDelay: 2000
+        },
+        D: {
+          words: ["Python", "DeepSeek", "Cursor", "Gemini", "Seedance API", "Claude"],
+          color: "rgb(180, 150, 120)",
+          startDelay: 2500
+        }
+      };
+
+      var TEXT_TO_GROUPS = {};
+      Object.keys(STORY_LINES).forEach(function (g) {
+        STORY_LINES[g].words.forEach(function (text) {
+          if (!TEXT_TO_GROUPS[text]) TEXT_TO_GROUPS[text] = [];
+          if (TEXT_TO_GROUPS[text].indexOf(g) === -1) TEXT_TO_GROUPS[text].push(g);
+        });
+      });
+
+      var VOCAB = [
+        { text: "竞品研究", tier: "lg" },
+        { text: "Prompt工程", tier: "lg" },
+        { text: "GTM", tier: "lg" },
+        { text: "自动化", tier: "lg" },
+        { text: "系统化", tier: "lg" },
+        { text: "数据驱动", tier: "lg" },
+        { text: "RideFlow", tier: "md" },
+        { text: "Yuri", tier: "md" },
+        { text: "SOP建设", tier: "md" },
+        { text: "用户分层", tier: "md" },
+        { text: "A/B测试", tier: "md" },
+        { text: "工作流设计", tier: "md" },
+        { text: "流程重构", tier: "md" },
+        { text: "从0到1", tier: "md" },
+        { text: "可复制", tier: "md" },
+        { text: "Python", tier: "sm" },
+        { text: "SQL", tier: "sm" },
+        { text: "Cursor", tier: "sm" },
+        { text: "DeepSeek", tier: "sm" },
+        { text: "Seedance API", tier: "sm" },
+        { text: "Gemini", tier: "sm" },
+        { text: "Excel", tier: "sm" },
+        { text: "Claude", tier: "sm" },
+        { text: "松果出行", tier: "sm" },
+        { text: "美团SaaS", tier: "sm" },
+        { text: "数据分析", tier: "sm" },
+        { text: "30x", tier: "xs" },
+        { text: "23.16%", tier: "xs" },
+        { text: "1.69万", tier: "xs" },
+        { text: "0.5天→8分钟", tier: "xs" },
+        { text: "封面点击率", tier: "xs" },
+        { text: "月主页访问", tier: "xs" },
+        { text: "单周产出40条", tier: "xs" }
+      ];
+
+      var NOTES = {
+        "竞品研究": "系统性调研 AIGC 赛道动态",
+        "Prompt工程": "结构化控制生成结果",
+        "GTM": "Yuri 官网上线 · 转化路径设计",
+        "自动化": "把重复交给系统",
+        "系统化": "让好的结果可复制",
+        "数据驱动": "A/B 测试 · 数据验证迭代",
+        "RideFlow": "效率提升 30x · 独立全栈开发",
+        "Yuri": "To B AI 产品官网 · 完整交付",
+        "SOP建设": "标准化回复 · 服务流程沉淀",
+        "用户分层": "美团 SaaS · 商户分层触达",
+        "A/B测试": "数据指标持续验证工具质量",
+        "工作流设计": "素材→生成→发布→复盘闭环",
+        "流程重构": "0.5天 → 8分钟",
+        "从0到1": "骑行 AI 产品冷启动验证",
+        "可复制": "工作流标准化沉淀",
+        "Python": "数据处理 · API 调用 · 自动化脚本",
+        "SQL": "提取关键数据 · 定位产品痛点",
+        "Cursor": "AI 辅助开发 · 官网落地",
+        "DeepSeek": "协同开发 · 逻辑设计",
+        "Seedance API": "视频生成 · 调用封装",
+        "Gemini": "产品设计 · UI 原型协同",
+        "Excel": "数据清洗 · 可视化看板",
+        "Claude": "你现在正在用",
+        "松果出行": "AI Agent 组 · 2026.03 至今",
+        "美团SaaS": "体验和服务产品运营 · 2025",
+        "30x": "单条视频制作效率提升",
+        "23.16%": "封面点击率验证内容质量",
+        "1.69万": "月主页访问 · 工业化内容价值",
+        "0.5天→8分钟": "RideFlow 核心产出"
+      };
+
+      var bgLayer = document.getElementById("bgLayer");
+      var nav = document.getElementById("nav");
+      var boardGlow = document.getElementById("boardGlow");
+      var heroCenter = document.getElementById("heroCenter");
+      var scrollHint = document.getElementById("scrollHint");
+      var thinkingBoard = document.getElementById("thinkingBoard");
+      var meshLines = document.getElementById("meshLines");
+      var wordWall = document.getElementById("wordWall");
+      var blobWraps = document.querySelectorAll(".blob-wrap");
+
+      var words = [];
+      var wordMap = {};
+      var storyPaths = [];
+      var hoveredWord = null;
+      var activeNote = null;
+      var boardMouse = false;
+      var parallaxOffX = 0;
+      var parallaxOffY = 0;
+      var pageLoadT0 = performance.now();
+
+      function estimateSize(text, tier) {
+        var fs = parseFloat(TIER[tier].size) * 16;
+        var w = text.length * fs * (text.charCodeAt(0) > 127 ? 0.62 : 0.55);
+        return { w: w + 8, h: fs * 1.4 };
+      }
+
+      function overlaps(a, b, gap) {
+        return !(a.x + a.w / 2 + gap < b.x - b.w / 2 ||
+                 a.x - a.w / 2 - gap > b.x + b.w / 2 ||
+                 a.y + a.h / 2 + gap < b.y - b.h / 2 ||
+                 a.y - a.h / 2 - gap > b.y + b.h / 2);
+      }
+
+      function placeWords() {
+        var rect = thinkingBoard.getBoundingClientRect();
+        var W = rect.width;
+        var H = rect.height;
+        var cx = W / 2;
+        var cy = H / 2;
+        var avoidR = 180;
+        var margin = 20;
+        var placed = [];
+
+        wordWall.innerHTML = "";
+        words = [];
+        wordMap = {};
+
+        VOCAB.forEach(function (item, idx) {
+          var cfg = TIER[item.tier];
+          var size = estimateSize(item.text, item.tier);
+          var pos = null;
+
+          for (var attempt = 0; attempt < 120; attempt++) {
+            var x = margin + size.w / 2 +
+              Math.random() * (W - margin * 2 - size.w);
+            var y = margin + size.h / 2 +
+              Math.random() * (H - margin * 2 - size.h);
+            var dx = x - cx;
+            var dy = y - cy;
+            if (Math.sqrt(dx * dx + dy * dy) < avoidR + size.w / 2) continue;
+
+            var candidate = { x: x, y: y, w: size.w, h: size.h };
+            var ok = true;
+            for (var p = 0; p < placed.length; p++) {
+              if (overlaps(candidate, placed[p], 20)) { ok = false; break; }
+            }
+            if (ok) { pos = candidate; break; }
+          }
+
+          if (!pos) {
+            pos = {
+              x: margin + (idx % 5) * (W / 5),
+              y: margin + Math.floor(idx / 5) * 40,
+              w: size.w, h: size.h
+            };
+          }
+
+          placed.push(pos);
+
+          var el = document.createElement("span");
+          el.className = "word-item tier-" + item.tier;
+          el.textContent = item.text;
+          el.dataset.id = String(idx);
+          var groups = TEXT_TO_GROUPS[item.text];
+          if (groups && groups.length) {
+            el.dataset.group = groups.join(" ");
+          }
+          el.style.left = pos.x + "px";
+          el.style.top = pos.y + "px";
+          el.style.fontSize = cfg.size;
+          el.style.setProperty("--w-opacity", cfg.opacity);
+
+          var floatDur = (3 + Math.random() * 3).toFixed(2) + "s";
+          var floatDelay = (Math.random() * 2).toFixed(2) + "s";
+          var floatAmp = (3 + Math.random() * 2).toFixed(1) + "px";
+          el.style.setProperty("--float-dur", floatDur);
+          el.style.setProperty("--float-delay", floatDelay);
+          el.style.setProperty("--float-amp", floatAmp);
+          el.style.setProperty("--float-y", "0px");
+
+          wordWall.appendChild(el);
+
+          words.push({
+            id: idx,
+            text: item.text,
+            tier: item.tier,
+            el: el,
+            x: pos.x,
+            y: pos.y,
+            parallax: cfg.parallax
+          });
+          wordMap[item.text] = words[words.length - 1];
+        });
+      }
+
+      function hashSeed(a, b, g) {
+        var s = g + a + b;
+        var h = 0;
+        for (var i = 0; i < s.length; i++) {
+          h = ((h << 5) - h) + s.charCodeAt(i);
+          h |= 0;
+        }
+        return Math.abs(h);
+      }
+
+      function getWordCenter(text) {
+        var w = wordMap[text];
+        if (!w) return null;
+        var board = thinkingBoard.getBoundingClientRect();
+        var r = w.el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && board.width > 0) {
+          return {
+            x: r.left + r.width / 2 - board.left,
+            y: r.top + r.height / 2 - board.top
+          };
+        }
+        return { x: w.x, y: w.y };
+      }
+
+      function ensureWordLayout() {
+        words.forEach(function (w) {
+          w.el.classList.add("visible", "floating");
+        });
+        void wordWall.offsetHeight;
+      }
+
+      var SVG_NS = "http://www.w3.org/2000/svg";
+
+      function buildSegmentCurve(x1, y1, x2, y2, seed) {
+        var mx = (x1 + x2) / 2;
+        var my = (y1 + y2) / 2;
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var len = Math.hypot(dx, dy) || 1;
+        var offset = 30 + (seed % 21);
+        var sign = seed % 2 === 0 ? 1 : -1;
+        var cx = mx + (-dy / len) * offset * sign;
+        var cy = my + (dx / len) * offset * sign;
+        return "C " + cx + " " + cy + ", " + cx + " " + cy + ", " + x2 + " " + y2;
+      }
+
+      function buildPathD(x1, y1, x2, y2, seed) {
+        return "M " + x1 + " " + y1 + " " + buildSegmentCurve(x1, y1, x2, y2, seed);
+      }
+
+      function buildContinuousPathD(seq, group) {
+        var points = [];
+        var i;
+
+        for (i = 0; i < seq.length; i++) {
+          var p = getWordCenter(seq[i]);
+          if (!p) return null;
+          points.push(p);
+        }
+        if (points.length < 2) return null;
+
+        var seeds = [];
+        var d = "M " + points[0].x + " " + points[0].y;
+        for (i = 0; i < points.length - 1; i++) {
+          var seed = hashSeed(seq[i], seq[i + 1], group);
+          seeds.push(seed);
+          d += " " + buildSegmentCurve(
+            points[i].x, points[i].y,
+            points[i + 1].x, points[i + 1].y,
+            seed
+          );
+        }
+        return { d: d, seeds: seeds };
+      }
+
+      function updateLegArrows(sp) {
+        if (!sp.arrowEls || !sp.arrowEls.length) return;
+
+        var path = sp.el;
+        var totalLen = path.getTotalLength();
+        if (!totalLen) return;
+
+        var cumulative = 0;
+        for (var i = 0; i < sp.arrowEls.length; i++) {
+          var p1 = getWordCenter(sp.words[i]);
+          var p2 = getWordCenter(sp.words[i + 1]);
+          if (!p1 || !p2) continue;
+
+          var segD = buildPathD(p1.x, p1.y, p2.x, p2.y, sp.seeds[i]);
+          var temp = document.createElementNS(SVG_NS, "path");
+          temp.setAttribute("d", segD);
+          var segLen = temp.getTotalLength();
+          var midLen = Math.min(totalLen, cumulative + segLen * 0.5);
+          var pt = path.getPointAtLength(midLen);
+          var ptA = path.getPointAtLength(Math.max(0, midLen - 3));
+          var ptB = path.getPointAtLength(Math.min(totalLen, midLen + 3));
+          var angle = Math.atan2(ptB.y - ptA.y, ptB.x - ptA.x) * (180 / Math.PI);
+
+          sp.arrowEls[i].setAttribute(
+            "transform",
+            "translate(" + pt.x + "," + pt.y + ") rotate(" + angle + ")"
+          );
+          cumulative += segLen;
+        }
+      }
+
+      function setStoryArrows(sp, show) {
+        if (!sp.arrowEls) return;
+        if (show) {
+          updateLegArrows(sp);
+          sp.arrowEls.forEach(function (arrow) {
+            arrow.classList.add("visible");
+          });
+        } else {
+          sp.arrowEls.forEach(function (arrow) {
+            arrow.classList.remove("visible");
+          });
+        }
+      }
+
+      function buildStoryPaths() {
+        meshLines.querySelectorAll("path.story-path, g.story-arrow").forEach(function (el) {
+          el.remove();
+        });
+        storyPaths = [];
+
+        Object.keys(STORY_LINES).forEach(function (group) {
+          var cfg = STORY_LINES[group];
+          var seq = cfg.words;
+          var built = buildContinuousPathD(seq, group);
+          if (!built) return;
+
+          var el = document.createElementNS(SVG_NS, "path");
+          el.setAttribute("class", "story-path story-path-" + group);
+          el.setAttribute("d", built.d);
+          el.setAttribute("data-group", group);
+          el.style.stroke = cfg.color;
+
+          var arrowEls = [];
+          for (var i = 0; i < seq.length - 1; i++) {
+            var arrowG = document.createElementNS(SVG_NS, "g");
+            arrowG.setAttribute("class", "story-arrow story-arrow-" + group);
+            arrowG.setAttribute("data-group", group);
+
+            var arrowHead = document.createElementNS(SVG_NS, "path");
+            arrowHead.setAttribute("d", "M-3.5,-2.5 L3.5,0 L-3.5,2.5");
+            arrowHead.setAttribute("fill", "none");
+            arrowHead.setAttribute("stroke", cfg.color);
+            arrowHead.setAttribute("stroke-width", "1.4");
+            arrowHead.setAttribute("stroke-linecap", "round");
+            arrowHead.setAttribute("stroke-linejoin", "round");
+            arrowG.appendChild(arrowHead);
+            meshLines.appendChild(arrowG);
+            arrowEls.push(arrowG);
+          }
+
+          meshLines.appendChild(el);
+          storyPaths.push({
+            el: el,
+            arrowEls: arrowEls,
+            group: group,
+            words: seq.slice(),
+            seeds: built.seeds
+          });
+        });
+
+        storyPaths.forEach(updateLegArrows);
+      }
+
+      function updateStoryPaths() {
+        storyPaths.forEach(function (sp) {
+          var built = buildContinuousPathD(sp.words, sp.group);
+          if (!built) return;
+          sp.seeds = built.seeds;
+          sp.el.setAttribute("d", built.d);
+          updateLegArrows(sp);
+        });
+      }
+
+      function animateStoryLinesIn() {
+        var groups = ["A", "B", "C", "D"];
+        var drawDur = 500;
+
+        groups.forEach(function (group) {
+          var sp = storyPaths.find(function (s) { return s.group === group; });
+          if (!sp) return;
+
+          var cfg = STORY_LINES[group];
+          var el = sp.el;
+          var len = el.getTotalLength();
+          var groupDelay = Math.max(0, cfg.startDelay - (performance.now() - pageLoadT0));
+
+          el.style.strokeDasharray = String(len);
+          el.style.strokeDashoffset = String(len);
+          el.style.transition = "none";
+
+          setTimeout(function () {
+            el.getBoundingClientRect();
+            el.style.transition =
+              "stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)";
+            el.style.strokeDashoffset = "0";
+
+            setTimeout(function () {
+              el.style.strokeDasharray = "4 10";
+              el.style.strokeDashoffset = "0";
+              el.classList.add("flowing");
+              el.style.setProperty("--flow-dur", "8s");
+              el.style.setProperty("--flow-delay", (groups.indexOf(group) * 1.2) + "s");
+            }, drawDur + 20);
+          }, groupDelay);
+        });
+      }
+
+      function getWordGroups(word) {
+        return (word.el.dataset.group || "").split(" ").filter(Boolean);
+      }
+
+      function triggerStoryPulse(word, activeGroups) {
+        var activeSet = {};
+        activeGroups.forEach(function (g) { activeSet[g] = true; });
+
+        storyPaths.forEach(function (sp) {
+          if (!activeSet[sp.group]) return;
+          if (sp.words.indexOf(word.text) === -1) return;
+
+          var el = sp.el;
+          el.classList.remove("is-pulsing");
+          void el.offsetWidth;
+          el.classList.add("is-pulsing");
+          setTimeout(function () { el.classList.remove("is-pulsing"); }, 600);
+        });
+      }
+
+      function showNote(word) {
+        hideNote();
+        if (!NOTES[word.text]) return;
+
+        var note = document.createElement("div");
+        note.className = "word-note";
+        note.textContent = NOTES[word.text];
+        thinkingBoard.appendChild(note);
+        activeNote = note;
+
+        var board = thinkingBoard.getBoundingClientRect();
+        var r = word.el.getBoundingClientRect();
+        var nx = r.right - board.left + 10;
+        var ny = r.top - board.top;
+
+        if (nx + 180 > board.width) {
+          nx = r.left - board.left - 10;
+          note.style.transform = "translateX(-100%)";
+        }
+        if (ny + 40 > board.height) {
+          ny = r.bottom - board.top + 10;
+        }
+
+        note.style.left = nx + "px";
+        note.style.top = ny + "px";
+        requestAnimationFrame(function () {
+          note.classList.add("show");
+        });
+      }
+
+      function hideNote() {
+        if (!activeNote) return;
+        activeNote.classList.remove("show");
+        var n = activeNote;
+        setTimeout(function () { n.remove(); }, 200);
+        activeNote = null;
+      }
+
+      function onWordEnter(word) {
+        hoveredWord = word;
+        var groups = getWordGroups(word);
+        var activeSet = {};
+        groups.forEach(function (g) { activeSet[g] = true; });
+
+        if (groups.length) {
+          words.forEach(function (w) {
+            var wg = getWordGroups(w);
+            var isActive = wg.some(function (g) { return activeSet[g]; });
+            w.el.classList.remove("is-story-resetting", "is-hovered", "is-dimmed");
+            if (isActive) {
+              w.el.classList.add("is-story-active");
+              wg.forEach(function (g) {
+                if (activeSet[g]) w.el.classList.add("story-accent-" + g);
+              });
+            } else {
+              w.el.classList.add("is-story-dim");
+            }
+          });
+
+          storyPaths.forEach(function (sp) {
+            sp.el.classList.remove("active", "dimmed", "is-highlight", "is-dim", "is-pulsing");
+            if (activeSet[sp.group]) {
+              sp.el.classList.add("active", "is-highlight");
+              setStoryArrows(sp, true);
+            } else {
+              sp.el.classList.add("dimmed", "is-dim");
+              setStoryArrows(sp, false);
+            }
+          });
+
+          triggerStoryPulse(word, groups);
+        } else {
+          word.el.classList.add("is-hovered");
+          words.forEach(function (w) {
+            if (w.id !== word.id) w.el.classList.add("is-dimmed");
+          });
+        }
+
+        showNote(word);
+      }
+
+      function onWordLeave() {
+        if (hoveredWord) {
+          hoveredWord.el.classList.remove("is-hovered");
+          hoveredWord = null;
+        }
+        words.forEach(function (w) {
+          w.el.classList.remove(
+            "is-story-active", "is-story-dim", "is-hovered", "is-dimmed",
+            "story-accent-A", "story-accent-B", "story-accent-C", "story-accent-D"
+          );
+          w.el.classList.add("is-story-resetting");
+        });
+        storyPaths.forEach(function (sp) {
+          sp.el.classList.remove("active", "dimmed", "is-highlight", "is-dim", "is-pulsing");
+          setStoryArrows(sp, false);
+        });
+        setTimeout(function () {
+          words.forEach(function (w) { w.el.classList.remove("is-story-resetting"); });
+        }, 400);
+        hideNote();
+      }
+
+      function bindWordEvents() {
+        var activeEl = null;
+
+        wordWall.addEventListener("mouseover", function (e) {
+          var el = e.target.closest(".word-item");
+          if (!el || el === activeEl) return;
+          activeEl = el;
+          var word = words.find(function (w) { return w.el === el; });
+          if (word) onWordEnter(word);
+        });
+
+        wordWall.addEventListener("mouseout", function (e) {
+          var el = e.target.closest(".word-item");
+          if (!el) return;
+          var rel = e.relatedTarget;
+          if (rel && rel.closest && rel.closest(".word-item")) return;
+          activeEl = null;
+          onWordLeave();
+        });
+      }
+
+      function initWordWall() {
+        placeWords();
+        if (!wordWall._bound) {
+          bindWordEvents();
+          wordWall._bound = true;
+        }
+        ensureWordLayout();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            buildStoryPaths();
+            updateStoryPaths();
+            animateStoryLinesIn();
+          });
+        });
+      }
+
+      function startLoadSequence() {
+        bgLayer.classList.add("visible");
+        setTimeout(function () {
+          nav.classList.add("visible");
+          if (boardGlow) boardGlow.classList.add("visible");
+          if (heroCenter) heroCenter.classList.add("reveal");
+          initWordWall();
+        }, 300);
+        setTimeout(function () {
+          if (scrollHint) scrollHint.classList.add("visible");
+        }, 3500);
+      }
+
+      var mouseX = 0.5, mouseY = 0.5, targetX = 0.5, targetY = 0.5;
+      var parallaxX = 0, parallaxY = 0;
+      var rafId = null;
+
+      function applyWordParallax(offsetX, offsetY) {
+        words.forEach(function (w) {
+          var px = offsetX * w.parallax;
+          var py = offsetY * w.parallax;
+          w.el.style.left = (w.x + px) + "px";
+          w.el.style.top = (w.y + py) + "px";
+        });
+        updateStoryPaths();
+      }
+
+      function onScroll() {
+        nav.classList.toggle("scrolled", window.scrollY > 100);
+      }
+
+      function onMouseMove(e) {
+        var board = thinkingBoard.getBoundingClientRect();
+        boardMouse = e.clientX >= board.left && e.clientX <= board.right &&
+                     e.clientY >= board.top && e.clientY <= board.bottom;
+
+        targetX = boardMouse
+          ? (e.clientX - board.left) / board.width
+          : 0.5;
+        targetY = boardMouse
+          ? (e.clientY - board.top) / board.height
+          : 0.5;
+
+        if (!rafId) rafId = requestAnimationFrame(updateParallax);
+      }
+
+      function updateParallax() {
+        mouseX += (targetX - mouseX) * 0.1;
+        mouseY += (targetY - mouseY) * 0.1;
+
+        var offsetX = (mouseX - 0.5) * 2;
+        var offsetY = (mouseY - 0.5) * 2;
+
+        blobWraps.forEach(function (wrap) {
+          var strength = parseFloat(wrap.dataset.parallax) || 6;
+          wrap.style.transform =
+            "translate(" + (offsetX * strength) + "px," + (offsetY * strength) + "px)";
+        });
+
+        if (boardMouse) {
+          parallaxOffX = offsetX;
+          parallaxOffY = offsetY;
+          applyWordParallax(offsetX, offsetY);
+        } else if (parallaxOffX !== 0 || parallaxOffY !== 0) {
+          parallaxOffX = 0;
+          parallaxOffY = 0;
+          applyWordParallax(0, 0);
+        }
+
+        parallaxX += (offsetX * 4 - parallaxX) * 0.06;
+        parallaxY += (offsetY * 4 - parallaxY) * 0.06;
+
+        if (heroCenter) {
+          heroCenter.style.transform =
+            "translate(calc(-50% + " + parallaxX + "px), calc(-50% + " + parallaxY + "px))";
+        }
+
+        if (Math.abs(targetX - mouseX) > 0.001 || Math.abs(targetY - mouseY) > 0.001) {
+          rafId = requestAnimationFrame(updateParallax);
+        } else {
+          rafId = null;
+        }
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("mousemove", onMouseMove, { passive: true });
+
+      var resizeTimer;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          onWordLeave();
+          placeWords();
+          ensureWordLayout();
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              buildStoryPaths();
+              updateStoryPaths();
+              storyPaths.forEach(function (sp) {
+                var el = sp.el;
+                el.classList.add("flowing");
+                el.style.strokeDasharray = "4 10";
+                el.style.strokeDashoffset = "0";
+              });
+              words.forEach(function (w) {
+                w.el.classList.add("visible", "floating");
+                w.el.style.left = w.x + "px";
+                w.el.style.top = w.y + "px";
+              });
+              applyWordParallax(parallaxOffX, parallaxOffY);
+            });
+          });
+        }, 200);
+      });
+
+      pageLoadT0 = performance.now();
+      startLoadSequence();
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
